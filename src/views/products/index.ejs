@@ -1,0 +1,261 @@
+<%- include("../partials/header") %>
+
+<section class="admin-strip mb-4">
+  <div class="card card-soft border-0">
+    <div class="card-body py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h1 class="h4 mb-1 d-flex align-items-center gap-2">
+          <i class="bi bi-box-seam text-primary" aria-hidden="true"></i>
+          Productos
+        </h1>
+        <p class="small text-muted mb-0">Administración de inventario</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge text-bg-light border">Productos: <%= kpis?.products ?? products.length %></span>
+        <span class="badge text-bg-light border">Categorías: <%= kpis?.categories ?? productTypes.length %></span>
+        <span class="badge text-bg-light border">Usuarios: <%= kpis?.users ?? 0 %></span>
+        <span class="badge text-bg-light border">Filtro: <%= search || "Ninguno" %></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="kpi-grid mb-4">
+  <article class="kpi-card">
+    <div class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-boxes"></i></div>
+    <div>
+      <p class="kpi-label">Total productos</p>
+      <h3 class="kpi-value"><%= kpis?.products ?? products.length %></h3>
+    </div>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-icon bg-success-subtle text-success"><i class="bi bi-tags"></i></div>
+    <div>
+      <p class="kpi-label">Total categorías</p>
+      <h3 class="kpi-value"><%= kpis?.categories ?? productTypes.length %></h3>
+    </div>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-icon bg-info-subtle text-info"><i class="bi bi-people"></i></div>
+    <div>
+      <p class="kpi-label">Usuarios</p>
+      <h3 class="kpi-value"><%= kpis?.users ?? 0 %></h3>
+    </div>
+  </article>
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm card-soft h-100 rounded-4">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <div>
+            <h2 class="h5 mb-1">Registrar producto</h2>
+            <p class="text-muted small mb-0">Nombre, cantidad y categoría.</p>
+          </div>
+          <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary">Nuevo</span>
+        </div>
+
+        <% if (success) { %>
+        <div class="alert alert-success alert-soft rounded-4" role="alert">
+          <strong>¡Éxito!</strong> <%= success %>
+        </div>
+        <% } %>
+
+        <% if (dbError) { %>
+        <div class="alert alert-warning alert-soft rounded-4" role="alert">
+          <strong>Atención:</strong> <%= dbError %>
+        </div>
+        <% } %>
+
+        <% if (errors && errors.length) { %>
+        <div class="alert alert-danger alert-soft rounded-4">
+          <ul class="mb-0 small">
+            <% errors.forEach((error) => { %>
+            <li><%= error.msg %></li>
+            <% }) %>
+          </ul>
+        </div>
+        <% } %>
+
+        <form action="/products" method="POST" class="d-grid gap-3">
+          <div>
+            <label for="name" class="form-label">Nombre del producto</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              class="form-control form-control-modern"
+              value="<%= formData?.name || '' %>"
+              maxlength="100"
+              placeholder="Ej. Teclado mecánico"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="quantity" class="form-label">Cantidad</label>
+            <input
+              id="quantity"
+              name="quantity"
+              type="number"
+              min="0"
+              step="1"
+              class="form-control form-control-modern"
+              value="<%= formData?.quantity || '' %>"
+              placeholder="Ej. 20"
+              required
+            />
+          </div>
+
+          <div>
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <label for="product_type_id" class="form-label mb-0">Tipo de producto</label>
+              <a
+                href="/types"
+                class="btn btn-sm btn-outline-secondary btn-modern-outline py-1"
+                <%= dbError ? 'aria-disabled="true" tabindex="-1"' : '' %>
+              >
+                <i class="bi bi-tags me-1" aria-hidden="true"></i>
+                Administrar categorías
+              </a>
+            </div>
+            <select
+              id="product_type_id"
+              name="product_type_id"
+              class="form-select form-control-modern"
+              <%= dbError ? 'disabled' : '' %>
+            >
+              <option value="">Seleccione una categoría...</option>
+              <% productTypes.forEach((type) => { %>
+              <option
+                value="<%= type.id %>"
+                <%= String(formData?.product_type_id || '')===String(type.id) ?
+                'selected' : '' %>
+              >
+                <%= type.name %>
+              </option>
+              <% }) %>
+            </select>
+            <div class="mt-2">
+              <label for="new_product_type_name" class="form-label mb-1">O crear categoría al guardar</label>
+              <input
+                id="new_product_type_name"
+                name="new_product_type_name"
+                type="text"
+                maxlength="100"
+                class="form-control form-control-modern"
+                value="<%= formData?.new_product_type_name || '' %>"
+                placeholder="Ej. Papelería"
+              />
+              <div class="form-text">
+                Si escribes una categoría nueva, tendrá prioridad sobre la seleccionada.
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-modern w-100" <%= dbError ? 'disabled' : '' %>>
+            <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
+            Guardar producto
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm card-soft rounded-4">
+      <div class="card-body p-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="h5 mb-0">Listado de productos</h2>
+            <p class="text-muted small mb-0">Visualiza y administra el inventario con acciones rápidas.</p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <a href="/types" class="btn btn-sm btn-outline-secondary btn-modern-outline">
+              <i class="bi bi-tags me-1" aria-hidden="true"></i>
+              Categorías
+            </a>
+            <span class="badge rounded-pill bg-secondary bg-opacity-10 text-secondary"><%= products.length %> registros</span>
+          </div>
+        </div>
+
+        <form method="GET" action="/" class="row g-2 mb-4 align-items-center">
+          <div class="col-sm-9">
+            <input
+              name="search"
+              type="text"
+              class="form-control form-control-modern"
+              placeholder="Buscar por nombre o tipo..."
+              value="<%= search || '' %>"
+            />
+          </div>
+          <div class="col-sm-3 d-grid">
+            <button class="btn btn-outline-primary btn-modern-outline" type="submit">
+              <i class="bi bi-search me-2" aria-hidden="true"></i>
+              Buscar
+            </button>
+          </div>
+        </form>
+
+        <div class="table-responsive shadow-sm rounded-4 overflow-hidden sticky-table-wrap">
+          <table class="table table-hover align-middle mb-0 table-modern">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Cantidad</th>
+                <th>Categoría</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (!products.length) { %>
+              <tr>
+                <td colspan="5" class="text-center text-muted py-4">
+                  No se encontraron productos con ese criterio.
+                </td>
+              </tr>
+              <% } %>
+              <% products.forEach((product) => { %>
+              <tr>
+                <td class="text-muted">#<%= product.id %></td>
+                <td class="fw-semibold"><%= product.name %></td>
+                <td><%= product.quantity %></td>
+                <td>
+                  <span class="badge bg-primary bg-opacity-10 text-primary"><%= product.product_type_name %></span>
+                </td>
+                <td class="text-center">
+                  <div class="d-inline-flex gap-2">
+                    <a
+                      href="/products/<%= product.id %>/edit"
+                      class="btn btn-sm btn-outline-warning btn-action"
+                      ><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Editar</a
+                    >
+                    <form
+                      action="/products/<%= product.id %>?_method=DELETE"
+                      method="POST"
+                      class="d-inline"
+                    >
+                      <button
+                        type="submit"
+                        class="btn btn-sm btn-outline-danger btn-action"
+                        onclick="return confirm('¿Eliminar producto?')"
+                      >
+                        <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
+                        Eliminar
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include("../partials/footer") %>

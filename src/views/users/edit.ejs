@@ -1,0 +1,87 @@
+<%- include("../partials/header") %>
+
+<section class="page-hero mb-4">
+  <div class="card border-0 shadow-sm rounded-4 bg-white">
+    <div class="card-body p-4 p-lg-5">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary mb-2">Edición de usuario</span>
+          <h1 class="h4 fw-bold mb-2">Actualizar usuario</h1>
+          <p class="text-muted mb-0">Edita datos del usuario y cambia contraseña si lo necesitas.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <a href="/users" class="btn btn-outline-secondary btn-modern-outline">
+            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+            Volver al listado
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="card border-0 shadow-sm card-soft rounded-4 mx-auto" style="max-width: 760px">
+  <div class="card-body p-4">
+    <h2 class="h5 mb-3">Datos del usuario #<%= user.id %></h2>
+
+    <% if (errors && errors.length) { %>
+    <div class="alert alert-danger alert-soft">
+      <ul class="mb-0">
+        <% errors.forEach((error) => { %>
+        <li><%= error.msg %></li>
+        <% }) %>
+      </ul>
+    </div>
+    <% } %>
+
+    <form action="/users/<%= user.id %>?_method=PUT" method="POST" class="d-grid gap-3">
+      <div>
+        <label for="username" class="form-label">Usuario</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          class="form-control form-control-modern"
+          maxlength="60"
+          value="<%= user.username %>"
+          required
+        />
+      </div>
+      <div>
+        <label for="full_name" class="form-label">Nombre completo</label>
+        <input
+          id="full_name"
+          name="full_name"
+          type="text"
+          class="form-control form-control-modern"
+          maxlength="120"
+          value="<%= user.full_name %>"
+          required
+        />
+      </div>
+      <div>
+        <label for="password" class="form-label">Nueva contraseña (opcional)</label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          class="form-control form-control-modern"
+          minlength="6"
+          maxlength="64"
+          placeholder="Deja en blanco para mantener la actual"
+        />
+      </div>
+
+      <div class="d-flex gap-2 pt-1 flex-wrap">
+        <button type="submit" class="btn btn-primary btn-modern">
+          <i class="bi bi-check2-circle me-2" aria-hidden="true"></i>
+          Actualizar
+        </button>
+        <a href="/users" class="btn btn-outline-secondary btn-modern-outline">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include("../partials/footer") %>
+

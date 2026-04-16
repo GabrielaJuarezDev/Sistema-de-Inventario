@@ -1,0 +1,105 @@
+<%- include("../partials/header") %>
+
+<section class="page-hero mb-4">
+  <div class="card border-0 shadow-sm rounded-4 bg-white">
+    <div class="card-body p-4 p-lg-5">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary mb-2">Edición de producto</span>
+          <h1 class="h4 fw-bold mb-2">Actualizar producto</h1>
+          <p class="text-muted mb-0">Modifica la información del producto y guarda los cambios para mantener el inventario actualizado.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <a href="/" class="btn btn-outline-secondary btn-modern-outline">
+            <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>
+            Volver al listado
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="card border-0 shadow-sm card-soft rounded-4 mx-auto" style="max-width: 720px">
+  <div class="card-body p-4">
+    <h2 class="h5 mb-3">Datos del producto #<%= product.id %></h2>
+
+    <% if (errors && errors.length) { %>
+    <div class="alert alert-danger rounded-4">
+      <ul class="mb-0">
+        <% errors.forEach((error) => { %>
+        <li><%= error.msg %></li>
+        <% }) %>
+      </ul>
+    </div>
+    <% } %>
+
+    <form action="/products/<%= product.id %>?_method=PUT" method="POST" class="d-grid gap-3">
+      <div>
+        <label for="name" class="form-label">Nombre del producto</label>
+        <input
+          id="name"
+          name="name"
+          type="text"
+          class="form-control form-control-modern"
+          maxlength="100"
+          value="<%= product.name %>"
+          placeholder="Ej. Teclado mecánico"
+          required
+        />
+      </div>
+
+      <div>
+        <label for="quantity" class="form-label">Cantidad</label>
+        <input
+          id="quantity"
+          name="quantity"
+          type="number"
+          min="0"
+          step="1"
+          class="form-control form-control-modern"
+          value="<%= product.quantity %>"
+          placeholder="Ej. 20"
+          required
+        />
+      </div>
+
+      <div>
+        <label for="product_type_id" class="form-label">Tipo de producto</label>
+        <select id="product_type_id" name="product_type_id" class="form-select form-control-modern">
+          <option value="">Seleccione...</option>
+          <% productTypes.forEach((type) => { %>
+          <option value="<%= type.id %>" <%= String(product.product_type_id)===String(type.id) ? 'selected' : '' %>>
+            <%= type.name %>
+          </option>
+          <% }) %>
+        </select>
+        <div class="mt-2">
+          <label for="new_product_type_name" class="form-label mb-1">O crear categoría al actualizar</label>
+          <input
+            id="new_product_type_name"
+            name="new_product_type_name"
+            type="text"
+            maxlength="100"
+            class="form-control form-control-modern"
+            value="<%= product.new_product_type_name || '' %>"
+            placeholder="Ej. Ferretería"
+          />
+          <div class="form-text">Si escribes una nueva categoría, se usará automáticamente.</div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 pt-1 flex-wrap">
+        <button type="submit" class="btn btn-primary btn-modern">
+          <i class="bi bi-check2-circle me-2" aria-hidden="true"></i>
+          Actualizar
+        </button>
+        <a href="/" class="btn btn-outline-secondary btn-modern-outline">
+          Cancelar
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include("../partials/footer") %>

@@ -1,0 +1,229 @@
+<%- include("../partials/header") %>
+
+<section class="admin-strip mb-4">
+  <div class="card card-soft border-0">
+    <div class="card-body py-3 px-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <h1 class="h4 mb-1 d-flex align-items-center gap-2">
+          <i class="bi bi-people text-primary" aria-hidden="true"></i>
+          Usuarios
+        </h1>
+        <p class="small text-muted mb-0">Administración de accesos al sistema</p>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="badge text-bg-light border">Productos: <%= kpis?.products ?? 0 %></span>
+        <span class="badge text-bg-light border">Categorías: <%= kpis?.categories ?? 0 %></span>
+        <span class="badge text-bg-light border">Usuarios: <%= kpis?.users ?? users.length %></span>
+        <span class="badge text-bg-light border">Filtro: <%= search || "Ninguno" %></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="kpi-grid mb-4">
+  <article class="kpi-card">
+    <div class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-boxes"></i></div>
+    <div>
+      <p class="kpi-label">Total productos</p>
+      <h3 class="kpi-value"><%= kpis?.products ?? 0 %></h3>
+    </div>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-icon bg-success-subtle text-success"><i class="bi bi-tags"></i></div>
+    <div>
+      <p class="kpi-label">Total categorías</p>
+      <h3 class="kpi-value"><%= kpis?.categories ?? 0 %></h3>
+    </div>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-icon bg-info-subtle text-info"><i class="bi bi-people"></i></div>
+    <div>
+      <p class="kpi-label">Usuarios</p>
+      <h3 class="kpi-value"><%= kpis?.users ?? users.length %></h3>
+    </div>
+  </article>
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm card-soft h-100 rounded-4">
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+          <div>
+            <h2 class="h5 mb-1">Registrar usuario</h2>
+            <p class="text-muted small mb-0">Crea un nuevo acceso.</p>
+          </div>
+          <span class="badge rounded-pill bg-primary bg-opacity-10 text-primary">Nuevo</span>
+        </div>
+
+        <% if (success) { %>
+        <div class="alert alert-success alert-soft" role="alert"><%= success %></div>
+        <% } %>
+        <% if (errorMessage) { %>
+        <div class="alert alert-danger alert-soft" role="alert"><%= errorMessage %></div>
+        <% } %>
+        <% if (errors && errors.length) { %>
+        <div class="alert alert-danger alert-soft">
+          <ul class="mb-0 small">
+            <% errors.forEach((error) => { %>
+            <li><%= error.msg %></li>
+            <% }) %>
+          </ul>
+        </div>
+        <% } %>
+
+        <form action="/users" method="POST" class="d-grid gap-3">
+          <div>
+            <label for="username" class="form-label">Usuario</label>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              class="form-control form-control-modern"
+              value="<%= formData?.username || '' %>"
+              maxlength="60"
+              required
+            />
+          </div>
+          <div>
+            <label for="full_name" class="form-label">Nombre completo</label>
+            <input
+              id="full_name"
+              name="full_name"
+              type="text"
+              class="form-control form-control-modern"
+              value="<%= formData?.full_name || '' %>"
+              maxlength="120"
+              required
+            />
+          </div>
+          <div>
+            <label for="password" class="form-label">Contraseña</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              class="form-control form-control-modern"
+              minlength="6"
+              maxlength="64"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-primary btn-modern w-100">
+            <i class="bi bi-person-plus me-2" aria-hidden="true"></i>
+            Guardar usuario
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm card-soft rounded-4">
+      <div class="card-body p-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+          <div>
+            <h2 class="h5 mb-0">Listado de usuarios</h2>
+            <p class="text-muted small mb-0">Gestiona accesos y credenciales.</p>
+          </div>
+          <span class="badge rounded-pill bg-secondary bg-opacity-10 text-secondary">
+            <%= users.length %> registros
+          </span>
+        </div>
+
+        <form method="GET" action="/users" class="row g-2 mb-4 align-items-center">
+          <div class="col-sm-9">
+            <input
+              name="search"
+              type="text"
+              class="form-control form-control-modern"
+              placeholder="Buscar por usuario o nombre..."
+              value="<%= search || '' %>"
+            />
+          </div>
+          <div class="col-sm-3 d-grid">
+            <button class="btn btn-outline-primary btn-modern-outline" type="submit">
+              <i class="bi bi-search me-2" aria-hidden="true"></i>
+              Buscar
+            </button>
+          </div>
+        </form>
+
+        <div class="table-responsive shadow-sm rounded-4 overflow-hidden sticky-table-wrap">
+          <table class="table table-hover align-middle mb-0 table-modern">
+            <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Usuario</th>
+                <th>Nombre</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+                <th class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (!users.length) { %>
+              <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                  No se encontraron usuarios.
+                </td>
+              </tr>
+              <% } %>
+              <% users.forEach((user) => { %>
+              <tr>
+                <td class="text-muted">#<%= user.id %></td>
+                <td class="fw-semibold"><%= user.username %></td>
+                <td><%= user.full_name %></td>
+                <td>
+                  <% if (Number(user.is_active)) { %>
+                  <span class="badge text-bg-success">Activo</span>
+                  <% } else { %>
+                  <span class="badge text-bg-secondary">Inactivo</span>
+                  <% } %>
+                </td>
+                <td class="small text-muted"><%= new Date(user.created_at).toLocaleDateString("es-MX") %></td>
+                <td class="text-center">
+                  <div class="d-inline-flex gap-2">
+                    <a href="/users/<%= user.id %>/edit" class="btn btn-sm btn-outline-warning btn-action">
+                      <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Editar
+                    </a>
+                    <form action="/users/<%= user.id %>/status?_method=PUT" method="POST" class="d-inline">
+                      <input type="hidden" name="is_active" value="<%= Number(user.is_active) ? '0' : '1' %>" />
+                      <button
+                        type="submit"
+                        class="btn btn-sm <%= Number(user.is_active) ? 'btn-outline-secondary' : 'btn-outline-success' %> btn-action"
+                        <%= user.username === protectedAdminUser ? 'disabled' : '' %>
+                      >
+                        <%= user.username === protectedAdminUser ? 'Administrador' : (Number(user.is_active) ? 'Desactivar' : 'Activar') %>
+                      </button>
+                    </form>
+                    <% if (user.id !== currentUserId && user.username !== protectedAdminUser) { %>
+                    <form action="/users/<%= user.id %>?_method=DELETE" method="POST" class="d-inline">
+                      <button
+                        type="submit"
+                        class="btn btn-sm btn-outline-danger btn-action"
+                        onclick="return confirm('¿Eliminar usuario? Solo se permite si está inactivo.')"
+                      >
+                        <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
+                        Eliminar
+                      </button>
+                    </form>
+                    <% } else { %>
+                    <button class="btn btn-sm btn-outline-secondary btn-action" disabled>
+                      <%= user.username === protectedAdminUser ? 'Protegido' : 'Activo' %>
+                    </button>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include("../partials/footer") %>
+
